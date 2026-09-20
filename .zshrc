@@ -44,27 +44,28 @@ alias l='ls -ltr'
 alias la='ls -a'
 alias lla='ls -la'
 alias lt='ls --tree'
+alias cc='cd ..'
 alias c='clear'
+alias x='exit'
+
 alias v='nvim'
 alias conf='nvim ~/.zshrc'
-alias x='exit'
-alias cc='cd ..'
 alias hypr='cd ~/.config/hypr/'
 alias t='tmux'
-
 alias update='sudo dnf update -y'
+alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
 
+#files and folders
 alias proj='cd ~/projects/2026/'
 alias csit='cd ~/Desktop/8thSem/8semAnkitPangeni/'
 alias bn='cd ~/Documents/bigNotes/'
-
+alias notes='v ~/.notes.md'
+alias note='v ~/.note.md'
 alias skills='cd ~/Documents/bigNotes/skills/'
 
 # github aliases
 alias gs='git status'
 alias gl='git log --oneline'
-
-alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
 
 # vim motion on terminal
 bindkey -v
@@ -87,7 +88,6 @@ function zle-line-init {
 zle -N zle-line-init
 
 
-
 # Auto-start tmux with a random session name on new terminal
 if [[ -z "$TMUX" && -z "$VSCODE_INJECTION" ]]; then
   session_names=(
@@ -101,4 +101,5 @@ if [[ -z "$TMUX" && -z "$VSCODE_INJECTION" ]]; then
 
   tmux new-session -A -s "$session"
 fi
+
 
