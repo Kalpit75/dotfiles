@@ -1,0 +1,66 @@
+(defcfg
+  process-unmapped-keys no
+)
+
+(defvar
+  tap-time  200
+  hold-time 200
+)
+
+(defsrc
+  caps q    w    e    r    t    y    u    i    o    p
+  a    s    d    f    g    h    j    k    l    ;    '
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lalt ralt spc
+)
+
+;; ---------------------- Aliases -----------------------------------
+
+(defalias
+  ;; home row mods (tap = letter, hold = modifier)
+  a_sft (tap-hold $tap-time $hold-time a   lsft)
+  s_alt (tap-hold $tap-time $hold-time s   lalt)
+  d_ctl (tap-hold $tap-time $hold-time d   lctl)
+  f_sup (tap-hold $tap-time $hold-time f   lmet)
+
+  j_sup (tap-hold $tap-time $hold-time j   rmet)
+  k_ctl (tap-hold $tap-time $hold-time k   rctl)
+  l_alt (tap-hold $tap-time $hold-time l   ralt)
+  scl_sft (tap-hold $tap-time $hold-time ; rsft)
+
+  ;; space: tap = space, hold = symbol/number layer
+  spc_sym (tap-hold $tap-time $hold-time spc (layer-toggle symnum))
+
+  ;; physical shift keys: act as normal Shift, but also unlock the
+  ;; shift layer (so shift+caps can send real CapsLock)
+  lsft_multi (multi lsft (layer-toggle shiftlayer))
+  rsft_multi (multi rsft (layer-toggle shiftlayer))
+)
+
+;; ---------------------- Base layer ----------------------------------
+
+(deflayer base
+  esc       q    w    e    r    t    y    u    i    o    p
+  @a_sft @s_alt @d_ctl @f_sup g h @j_sup @k_ctl @l_alt @scl_sft '
+  @lsft_multi z    x    c    v    b    n    m    ,    .    /    @rsft_multi
+  lalt ralt @spc_sym
+)
+
+;; --------------- Symbol / number layer (hold space) ------------------ ;; Left hand = symbols, right hand = numbers 0-9
+
+(deflayer symnum
+  bspc    S-1  S-2  S-3  S-4  S-5  -    5    enter    7    8
+  -    =    [    ]    \    `    1    2    3    4    _
+  _    _    _    S-7    S-6    6    9    0    -    _    _    _
+  _    _    _
+)
+
+;; --------------- Shift layer (hold either shift key) -------------------
+;; caps sends real CapsLock while shift is held
+
+(deflayer shiftlayer
+  caps _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _
+)
