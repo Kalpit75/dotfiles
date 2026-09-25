@@ -63,6 +63,7 @@ SAVEHIST=10000
 setopt appendhistory
 
 # Set-up icons for files/directories in terminal using lsd
+# system traversary commands
 #alias ls='lsd'
 alias lls='ls'
 alias l='ls -ltr'
@@ -79,10 +80,9 @@ alias conf='nvim ~/.zshrc'
 alias hypr='cd ~/.config/hypr/'
 alias t='tmux'
 alias update='sudo dnf update -y'
-alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
 
 #files and folders
-alias proj='cd ~/projects/2026/'
+alias proj='cd ~/projects/2026/ntcInternProj/djangoMicroservices/nttv/'
 alias csit='cd ~/Desktop/8thSem/8semAnkitPangeni/'
 alias bn='cd ~/Documents/bigNotes/'
 alias notes='v ~/.notes.md'
@@ -92,6 +92,14 @@ alias skills='cd ~/Documents/bigNotes/skills/'
 # github aliases
 alias gs='git status'
 alias gl='git log --oneline'
+
+# dotfiles
+alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
+alias ds='dotfiles status'
+alias dls='dotfiles ls-files'
+alias da='dotfiles add'
+alias daa='dotfiles add -u'
+alias dc='dotfiles commit'
 
 # vim motion on terminal
 bindkey -v
