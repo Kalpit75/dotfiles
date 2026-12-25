@@ -130,14 +130,15 @@ shotactive() {
 }
 
 shotswappy() {
-	tmpfile=$(mktemp)
-	grim -g "$(slurp)" - >"$tmpfile" 
+    local tmpfile
+    tmpfile=$(mktemp --suffix=.png)
 
-  # Copy without saving
-  if [[ -s "$tmpfile" ]]; then
-		wl-copy <"$tmpfile"
-    notify_view "swappy"
-  fi
+    if grim -g "$(slurp)" "$tmpfile" && [[ -s "$tmpfile" ]]; then
+        wl-copy < "$tmpfile"
+        swappy -f "$tmpfile"
+    fi
+
+    rm -f "$tmpfile"
 }
 
 if [[ ! -d "$dir" ]]; then

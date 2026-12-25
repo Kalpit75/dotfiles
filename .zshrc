@@ -16,18 +16,14 @@ if [[ -z "$TMUX" && -z "$VSCODE_INJECTION" ]]; then
   tmux new-session -A -s "$session"
 fi
 
-
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
 
 export ZSH="$HOME/.oh-my-zsh"
-
 export PATH="$HOME/.cargo/bin:$PATH"
-
+export PATH="$HOME/.local/bin:$PATH"
 
 ZSH_THEME="powerlevel10k/powerlevel10k"
 
@@ -40,22 +36,29 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
-# check the dnf plugins commands here
-# https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/dnf
-
-
-# Display Pokemon-colorscripts
-# Project page: https://gitlab.com/phoneybadger/pokemon-colorscripts#on-other-distros-and-macos
-#pokemon-colorscripts --no-title -s -r #without fastfetch
-#
-#moved this to .zprofile
-#pokemon-colorscripts --no-title -s -r | fastfetch -c $HOME/.config/fastfetch/config-pokemon.jsonc --logo-type file-raw --logo-height 10 --logo-width 5 --logo -
-
-# fastfetch. Will be disabled if above colorscript was chosen to install
-#fastfetch -c $HOME/.config/fastfetch/config-compact.jsonc
 
 # Set-up FZF key bindings (CTRL R for fuzzy history finder)
 source <(fzf --zsh)
+
+# use fd instead of fzf 
+export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git"
+
+# for ** completion in fzf
+_fzf_compgen_path() {
+  fd --hidden --exclude .git . "$1"
+}
+
+# for ** completion in fzf dir
+_fzf_compgen_dir() {
+  fd --type=d --hidden --exclude .git . "$1"
+}
+
+
+
+# zoxide Initialization
+eval "$(zoxide init zsh --cmd cd)"    # cd to act as z
 
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
@@ -66,13 +69,17 @@ setopt appendhistory
 # system traversary commands
 #alias ls='lsd'
 alias lls='ls'
-alias l='ls -ltr'
+alias l='ls'
+alias s='ls'
 alias la='ls -a'
 alias lla='ls -la'
-alias lt='ls --tree'
+alias ltr='ls -ltr'
 alias cc='clear'
 alias c='clear'
 alias cu='cd ..'
+alias cuu='cd .. & cd ..'
+alias cuu='cd ../..'
+alias cb='cd -'
 alias x='exit'
 
 alias v='nvim'
@@ -80,14 +87,17 @@ alias conf='nvim ~/.zshrc'
 alias hypr='cd ~/.config/hypr/'
 alias t='tmux'
 alias update='sudo dnf update -y'
+alias sauce='source ~/.zshrc'
 
 #files and folders
-alias proj='cd ~/projects/2026/ntcInternProj/djangoMicroservices/nttv/'
+alias proj='cd ~/projects/2026/ntcInternProj/'
 alias csit='cd ~/Desktop/8thSem/8semAnkitPangeni/'
 alias bn='cd ~/Documents/bigNotes/'
 alias notes='v ~/.notes.md'
 alias note='v ~/.note.md'
 alias skills='cd ~/Documents/bigNotes/skills/'
+alias rmc='runmultiplecommands'
+alias open='xdg-open'
 
 # github aliases
 alias gs='git status'
@@ -100,6 +110,9 @@ alias dls='dotfiles ls-files'
 alias da='dotfiles add'
 alias daa='dotfiles add -u'
 alias dc='dotfiles commit'
+
+# extra alias
+alias ms='open /home/grey/Desktop/8thSem/8semAnkitPangeni/Syllabus/B.Sc_.CSIT-8th-sem-syllabus.pdf & ydotool key 56:1 15:1 15:0 56:0 && ydotool key 125:1 45:1 45:0 125:0'
 
 # vim motion on terminal
 bindkey -v
@@ -124,3 +137,7 @@ zle -N zle-line-init
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+
+# ctrl backspace to delete a word in terminal
+bindkey '^H' backward-kill-word

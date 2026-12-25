@@ -49,7 +49,7 @@
 ;; --------------- Symbol / number layer (hold space) ------------------ ;; Left hand = symbols, right hand = numbers 0-9
 
 (deflayer symnum
-  bspc    S-1  S-2  S-3  S-4  S-5  -    5    enter    7    8
+  bspc    S-1  S-2  left  rght  S-5  -    5    enter    7    8
   -    =    [    ]    \    `    1    2    3    4    _
   _    _    _    S-7    S-6    6    9    0    -    _    _    _
   _    _    _

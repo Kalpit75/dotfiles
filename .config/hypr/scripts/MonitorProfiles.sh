@@ -1,42 +1,84 @@
 #!/usr/bin/env bash
-# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  ##
-# For applying Pre-configured Monitor Profiles
+# Apply pre-configured Lua monitor profiles.
 
-# Check if rofi is already running
-if pidof rofi > /dev/null; then
-  pkill rofi
-fi
+set -u
 
-# Variables
 iDIR="$HOME/.config/swaync/images"
 SCRIPTSDIR="$HOME/.config/hypr/scripts"
 monitor_dir="$HOME/.config/hypr/Monitor_Profiles"
-target="$HOME/.config/hypr/monitors.conf"
+target="$HOME/.config/hypr/monitors.lua"
+backup_dir="$monitor_dir/.backups"
 rofi_theme="$HOME/.config/rofi/config-Monitors.rasi"
-msg='❗NOTE:❗ This will overwrite $HOME/.config/hypr/monitors.conf'
 
-# Define the list of files to ignore
-ignore_files=(
-  "README"
-)
-
-# list of Monitor Profiles, sorted alphabetically with numbers first
-mon_profiles_list=$(find -L "$monitor_dir" -maxdepth 1 -type f | sed 's/.*\///' | sed 's/\.conf$//' | sort -V)
-
-# Remove ignored files from the list
-for ignored_file in "${ignore_files[@]}"; do
-    mon_profiles_list=$(echo "$mon_profiles_list" | grep -v -E "^$ignored_file$")
-done
-
-# Rofi Menu
-chosen_file=$(echo "$mon_profiles_list" | rofi -i -dmenu -config $rofi_theme -mesg "$msg")
-
-if [[ -n "$chosen_file" ]]; then
-    full_path="$monitor_dir/$chosen_file.conf"
-    cp "$full_path" "$target"
-    
-    notify-send -u low -i "$iDIR/ja.png" "$chosen_file" "Monitor Profile Loaded"
+# Close an existing Rofi instance.
+if pidof rofi >/dev/null; then
+    pkill rofi
 fi
 
-sleep 1
-${SCRIPTSDIR}/RefreshNoWaybar.sh &
+# Find available Lua profiles.
+mapfile -t profiles < <(
+    find "$monitor_dir" -maxdepth 1 -type f -name '*.lua' \
+        -printf '%f\n' | sort -V
+)
+
+if (( ${#profiles[@]} == 0 )); then
+    notify-send "Monitor Profiles" "No Lua monitor profiles found."
+    exit 1
+fi
+
+msg="This will replace your active monitors.lua configuration."
+
+chosen_file=$(
+    printf '%s\n' "${profiles[@]}" |
+        rofi -i -dmenu -config "$rofi_theme" -mesg "$msg"
+)
+
+# User cancelled the menu.
+[[ -z "$chosen_file" ]] && exit 0
+
+full_path="$monitor_dir/$chosen_file"
+
+# Ensure the selected profile exists.
+if [[ ! -f "$full_path" ]]; then
+    notify-send "Monitor Profiles" "Selected profile was not found."
+    exit 1
+fi
+
+# Back up the current configuration.
+mkdir -p "$backup_dir"
+backup_file="$backup_dir/monitors-$(date +%Y%m%d-%H%M%S).lua"
+
+if ! cp -a "$target" "$backup_file"; then
+    notify-send "Monitor Profiles" "Could not back up monitors.lua."
+    exit 1
+fi
+
+# Apply the selected profile.
+if ! cp "$full_path" "$target"; then
+    notify-send "Monitor Profiles" "Could not apply the selected profile."
+    exit 1
+fi
+
+# Reload Hyprland.
+if ! hyprctl reload; then
+    cp "$backup_file" "$target"
+    hyprctl reload
+    notify-send "Monitor Profiles" "Reload failed. Previous profile restored."
+    exit 1
+fi
+
+# Check for configuration errors.
+config_errors=$(hyprctl configerrors 2>&1)
+
+if [[ -n "$config_errors" ]]; then
+    cp "$backup_file" "$target"
+    hyprctl reload
+    notify-send "Monitor Profiles" "Invalid profile. Previous profile restored."
+    exit 1
+fi
+
+notify-send -u low -i "$iDIR/ja.png" \
+    "${chosen_file%.lua}" "Monitor Profile Loaded"
+
+# Refresh existing desktop components.
+"$SCRIPTSDIR/RefreshNoWaybar.sh" &
